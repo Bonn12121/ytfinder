@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Dub Finder - Search Dubbed Videos on Channels</title>
+  <meta name="description" content="Find which videos on a YouTube channel are dubbed in your selected language. Scan channels and detect multi-language audio tracks instantly.">
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Application Logic -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="24" height="24" rx="6" fill="url(#logo-grad)"/>
+            <path d="M10 8.5V15.5L16 12L10 8.5Z" fill="white"/>
+            <defs>
+              <linearGradient id="logo-grad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0ea5e9"/>
+                <stop offset="1" stop-color="#2563eb"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1>YT Dub Finder</h1>
+      </div>
+      <p class="tagline">Scans YouTube channels and detects multi-language dubbed audio tracks instantly.</p>
+    </header>
+
+    <main class="main-content">
+      <!-- Search Dashboard -->
+      <section class="search-panel glass-card">
+        <form id="search-form" class="search-form">
+          <div class="input-group col-span-7">
+            <label for="channel-input">YouTube Channel</label>
+            <input 
+              type="text" 
+              id="channel-input" 
+              placeholder="e.g. @MrBeast or MrBeast or channel URL..." 
+              required
+              autocomplete="off"
+            >
+          </div>
+          
+          <div class="input-group select-group col-span-5">
+            <label for="language-select">Target Dub Language</label>
+            <select id="language-select">
+              <option value="all">🔍 Show All Available Dubs</option>
+              <option value="Vietnamese" selected>🇻🇳 Vietnamese (Tiếng Việt)</option>
+              <option value="Spanish">🇪🇸 Spanish (Español)</option>
+              <option value="French">🇫🇷 French (Français)</option>
+              <option value="Japanese">🇯🇵 Japanese (日本語)</option>
+              <option value="German">🇩🇪 German (Deutsch)</option>
+              <option value="Hindi">🇮🇳 Hindi (हिन्दी)</option>
+              <option value="Portuguese">🇵🇹 Portuguese (Português)</option>
+              <option value="Korean">🇰🇷 Korean (한국어)</option>
+              <option value="Russian">🇷🇺 Russian (Русский)</option>
+              <option value="Thai">🇹🇭 Thai (ไทย)</option>
+              <option value="Turkish">🇹🇷 Turkish (Türkçe)</option>
+              <option value="Arabic">🇸🇦 Arabic (العربية)</option>
+              <option value="Italian">🇮🇹 Italian (Italiano)</option>
+              <option value="Indonesian">🇮🇩 Indonesian (Bahasa Indonesia)</option>
+            </select>
+          </div>
+
+          <div class="input-group select-group col-span-4">
+            <label for="limit-select">Scan Limit (Videos)</label>
+            <select id="limit-select">
+              <option value="30">30 Videos (Quick Scan)</option>
+              <option value="50">50 Videos</option>
+              <option value="100" selected>100 Videos (Recommended)</option>
+              <option value="200">200 Videos</option>
+              <option value="500">500 Videos</option>
+              <option value="all">🔥 All Videos (Entire History)</option>
+            </select>
+          </div>
+
+          <div class="input-group select-group col-span-4">
+            <label for="sort-select">Sort Order</label>
+            <select id="sort-select">
+              <option value="latest" selected>📅 Newest to Oldest</option>
+              <option value="oldest">⏳ Oldest to Newest</option>
+            </select>
+          </div>
+
+          <button type="submit" id="search-btn" class="primary-btn col-span-4">
+            <span>Scan Channel</span>
+            <svg class="btn-spinner hidden" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Channel Profile Header (Hidden initially) -->
+      <section id="channel-profile" class="channel-card glass-card hidden">
+        <div id="channel-banner" class="channel-banner"></div>
+        <div class="channel-info-wrapper">
+          <img id="channel-avatar" src="" alt="Channel Avatar" class="channel-avatar">
+          <div class="channel-details">
+            <h2 id="channel-title"></h2>
+            <div class="channel-stats-row">
+              <span id="channel-handle" class="badge handle-badge"></span>
+              <span id="channel-subs" class="meta-item"></span>
+              <span id="channel-vids-count" class="meta-item"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scanner Status & Controls (Hidden initially) -->
+      <section id="scanner-controls" class="scanner-panel glass-card hidden">
+        <div class="scanner-header">
+          <div class="scanner-title-area">
+            <h3>Scanning Progress</h3>
+            <span id="scan-status-text">Analyzing videos...</span>
+          </div>
+          <div class="stats-counter" id="stats-container">
+            <span class="stat-badge total">Total: <strong id="stat-total">0</strong></span>
+            <span class="stat-badge scanned">Scanned: <strong id="stat-scanned">0</strong></span>
+            <span class="stat-badge matched">Matches: <strong id="stat-matched">0</strong></span>
+          </div>
+        </div>
+
+        <div class="progress-bar-container">
+          <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Filter and controls -->
+        <div class="controls-row">
+          <div class="filter-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="text" 
+              id="filter-input" 
+              placeholder="Filter results by keyword..." 
+              disabled
+            >
+          </div>
+          <div class="filter-toggles">
+            <button id="show-all-btn" class="toggle-btn active">All Scanned</button>
+            <button id="show-matches-btn" class="toggle-btn">Matches Only</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Grid Results -->
+      <section class="results-section">
+        <div id="video-grid" class="video-grid">
+          <!-- Empty State -->
+          <div class="empty-state" id="empty-state-view">
+            <div class="empty-icon">📁</div>
+            <h3>No channel scanned yet</h3>
+            <p>Enter a YouTube channel URL or handle above to check for dubbed videos.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer-credit">
+      <p>YouTube Dub Finder &copy; 2026. Made with ❤️ using clean web technologies.</p>
+    </footer>
+  </div>
+</body>
+</html>

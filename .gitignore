@@ -1,0 +1,12 @@
+node_modules/
+*.json
+!package.json
+!package-lock.json
+*.log
+.DS_Store
+find_videos_in_v2.js
+inspect_json.js
+inspect_tokens.js
+test_continuation.js
+test_continuation_v2.js
+test_yt.js
